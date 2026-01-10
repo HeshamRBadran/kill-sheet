@@ -1,16 +1,10 @@
 import tkinter as tk
 from tkinter import ttk
-import matplotlib.pyplot as plt
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
-from openpyxl import Workbook
-from pygments.styles.dracula import background
-
-# ================= ROOT =================
+ 
 root = tk.Tk()
 root.title("Well Kill Sheet Calculator")
 root.geometry("1800x800")
 
-# ================= VALIDATION =================
 def is_decimal(v):
     if v == "":
         return True
@@ -28,15 +22,13 @@ def val(v):
     except:
         return 0.0
 
-# ================= MAIN =================
 main = ttk.Frame(root, padding=10)
 main.pack(fill="both", expand=True)
 for i in range(4):
     main.columnconfigure(i, weight=1)
 
-# ================= INPUT DATA =================
-input_f = ttk.Labelframe(main, text="Input Data", padding=10)
-input_f.grid(row=0, column=0, sticky="nsew", padx=5, pady=5)
+input = ttk.Labelframe(main, text="Input Data", padding=10)
+input.grid(row=0, column=0, sticky="nsew", padx=5, pady=5)
 
 def input_row(r, text, var, unit):
     ttk.Label(input_f, text=text).grid(row=r, column=0, sticky="w", pady=4)
@@ -62,8 +54,7 @@ input_row(5,"SICP",sicp,"psi")
 input_row(6,"Kill Rate Pressure",kr_psi,"psi")
 input_row(7,"Kill Rate Speed",kr_spm,"stk/min")
 
-# ================= DRILL STRING VOLUME =================
-ds_f = ttk.Labelframe(main, text="Drill String Volume (Inside)", padding=10)
+ds = ttk.Labelframe(main, text="Drill String Volume (Inside)", padding=10)
 ds_f.grid(row=0, column=1, sticky="nsew", padx=5, pady=5)
 
 headers = ["Component","Capacity (bbl/ft)","Length (ft)","Volume (bbl)"]
@@ -71,7 +62,7 @@ for c,h in enumerate(headers):
     ttk.Label(ds_f, text=h, font=("Arial",9,"bold")).grid(row=0, column=c, pady=6)
 
 dp_cap, dp_len, dp_vol = tk.StringVar(), tk.StringVar(), tk.StringVar()
-hwdp_cap, hwdp_len, hwdp_vol = tk.StringVar(), tk.StringVar(), tk.StringVar()
+hwdp_cap, hw_len, hw_vol = tk.StringVar(), tk.StringVar(), tk.StringVar()
 dc_cap, dc_len, dc_vol = tk.StringVar(), tk.StringVar(), tk.StringVar()
 ds_total = tk.StringVar()
 
@@ -92,8 +83,7 @@ ttk.Separator(ds_f).grid(row=4,column=0,columnspan=4,sticky="ew",pady=6)
 ttk.Label(ds_f,text="TOTAL DRILL STRING",font=("Arial",9,"bold")).grid(row=5,column=0,sticky="w")
 ttk.Entry(ds_f,textvariable=ds_total,state="readonly",width=12).grid(row=5,column=3)
 
-# ================= ANNULAR VOLUME =================
-ann_f = ttk.Labelframe(main, text="Annular Volume (Outside)", padding=10)
+ann = ttk.Labelframe(main, text="Annular Volume (Outside)", padding=10)
 ann_f.grid(row=0, column=2, sticky="nsew", padx=5, pady=5)
 
 for c,h in enumerate(headers):
@@ -136,8 +126,8 @@ icp = tk.StringVar()
 fcp = tk.StringVar()
 
 def calc_row(r,label,var,unit):
-    ttk.Label(calc_f,text=label).grid(row=r,column=0,sticky="w",pady=4)
-    ttk.Entry(calc_f,textvariable=var,state="readonly",width=10).grid(row=r,column=1)
+    ttk.Label(calc_,text=label).grid(row=r,column=0,sticky="w",pady=4)
+    ttk.Entry(calc,textvariable=var,state="readonly",width=10).grid(row=r,column=1)
     ttk.Label(calc_f,text=unit).grid(row=r,column=2,sticky="w")
 
 calc_row(0,"Surface → Bit Strokes",sb_stk,"stk")
@@ -146,11 +136,10 @@ calc_row(2,"Kill Mud Weight",kmw,"ppg")
 calc_row(3,"ICP",icp,"psi")
 calc_row(4,"FCP",fcp,"psi")
 
-# ================= KILL TABLE & PLOT =================
-bottom = ttk.Frame(main)
+bottom = ttk.Frame(root)
 bottom.grid(row=1,column=0,columnspan=4,sticky="nsew")
 
-kill_f = ttk.Labelframe(bottom,text="Kill Sheet Table",padding=8)
+kill= ttk.Labelframe(bottom,text="Kill Sheet Table",padding=8)
 kill_f.pack(side="left",fill="both",expand=True,padx=5)
 
 plot_f = ttk.Labelframe(bottom,text="Kill Sheet Plot",padding=8)
@@ -169,9 +158,8 @@ fig, ax = plt.subplots(figsize=(7,4))
 canvas = FigureCanvasTkAgg(fig, plot_f)
 canvas.get_tk_widget().pack(fill="both",expand=True)
 
-# ================= UPDATE =================
 def update(*args):
-    # Drill string
+    
     dpv = val(dp_cap)*val(dp_len)
     hwv = val(hwdp_cap)*val(hwdp_len)
     dcv = val(dc_cap)*val(dc_len)
@@ -181,7 +169,7 @@ def update(*args):
     ds = dpv+hwv+dcv
     ds_total.set(f"{ds:.3f}")
 
-    # Annular
+    
     dc_oh = val(dc_oh_cap)*val(dc_oh_len)
     dp_oh = val(dp_oh_cap)*val(dp_oh_len)
     dp_cs = val(dp_csg_cap)*val(dp_csg_len)
@@ -270,3 +258,4 @@ def export_excel():
     wb.save("Kill_Sheet.xlsx")
 ttk.Button(input_f, text="Export Excel", command=export_excel).grid(column=1, row=9, padx=20, pady=20)
 root.mainloop()
+
